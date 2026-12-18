@@ -28,21 +28,21 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
   // Portrait 2.5D cursor-tracking transforms
   const headX = useTransform(smoothX, [-1, 1], [-18, 20]);
   const headY = useTransform(smoothY, [-1, 1], [-14, 14]);
-  const headRotateY = useTransform(smoothX, [-1, 1], [-12, 13]);
-  const headRotateX = useTransform(smoothY, [-1, 1], [9, -9]);
+  const headRotateY = useTransform(smoothX, [-1, 1], [-11, 12]);
+  const headRotateX = useTransform(smoothY, [-1, 1], [8, -8]);
   const headRotateZ = useTransform(
     [smoothX, smoothY],
-    ([x, y]: number[]) => x * 3.2 + x * y * 1.2
+    ([x, y]: number[]) => x * 3 + x * y * 1.1
   );
 
   // Sunglasses sit forward in Z space -> stronger parallax than portrait face
   const glassesX = useTransform(smoothX, [-1, 1], [-28, 30]);
   const glassesY = useTransform(smoothY, [-1, 1], [-20, 20]);
-  const glassesRotateY = useTransform(smoothX, [-1, 1], [-14, 15]);
-  const glassesRotateX = useTransform(smoothY, [-1, 1], [10.5, -10.5]);
+  const glassesRotateY = useTransform(smoothX, [-1, 1], [-13, 14]);
+  const glassesRotateX = useTransform(smoothY, [-1, 1], [9.5, -9.5]);
   const glassesRotateZ = useTransform(
     [smoothX, smoothY],
-    ([x, y]: number[]) => x * 4 + x * y * 1.4
+    ([x, y]: number[]) => x * 3.8 + x * y * 1.3
   );
 
   // Monster reflections glide inside the lenses with counter-parallax
@@ -60,195 +60,266 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
       className="relative w-full h-full select-none overflow-hidden lg:overflow-visible"
       style={{ perspective: '950px' }}
     >
-      {/* Clipped Purple Backdrop + Portrait Layer (stays cleanly inside left panel) */}
+      {/* Clipped Uniform Purple Backdrop + Full-Bleed Portrait Layer */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{
           background:
-            'linear-gradient(155deg, #160C33 0%, #26144C 36%, #412570 72%, #5C3A8D 100%)',
+            'linear-gradient(180deg, #272a57 0%, #2a2d5a 10%, #302d5c 20%, #33305d 30%, #3a3265 40%, #42346b 50%, #48376e 60%, #4e3974 70%, #563d78 80%, #5d3e7a 90%, #64407f 100%)',
         }}
       >
-        {/* Subtle dark hair top-band & black turtleneck bottom-right extension for uncropped framing */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[14%]"
+        {/* Moving Portrait Stage (shares exact xMidYMax slice mapping with sunglasses layer) */}
+        <motion.div
+          className="absolute inset-0 w-full h-full"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(16, 8, 42, 0.95) 0%, rgba(16, 8, 42, 0) 100%)',
+            x: reducedMotion ? staticZero : headX,
+            y: reducedMotion ? staticZero : headY,
+            rotateX: reducedMotion ? staticZero : headRotateX,
+            rotateY: reducedMotion ? staticZero : headRotateY,
+            rotateZ: reducedMotion ? staticZero : headRotateZ,
+            transformOrigin: '48% 60%',
+            transformStyle: 'preserve-3d',
           }}
-        />
-
-        {/* Anchored square character stage (container-query sizing prevents vertical cropping on wide screens) */}
-        <div
-          className="relative w-full h-full flex items-end justify-end"
-          style={{ containerType: 'size' }}
         >
-          <div
-            className="relative"
-            style={{
-              width: 'min(100cqw, 98cqh)',
-              height: 'min(100cqw, 98cqh)',
-            }}
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="xMidYMax slice"
+            overflow="visible"
+            className="w-full h-full block overflow-visible"
+            role="img"
+            aria-label="Stylized woman portrait tracking cursor"
           >
-            <motion.div
-              className="absolute inset-0 w-full h-full"
-              style={{
-                x: reducedMotion ? staticZero : headX,
-                y: reducedMotion ? staticZero : headY,
-                rotateX: reducedMotion ? staticZero : headRotateX,
-                rotateY: reducedMotion ? staticZero : headRotateY,
-                rotateZ: reducedMotion ? staticZero : headRotateZ,
-                transformOrigin: '48% 58%',
-                transformStyle: 'preserve-3d',
-              }}
-            >
-              {/* Seamless bottom-right turtleneck extension behind scaled portrait */}
-              <svg
-                viewBox="0 0 1000 1000"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                aria-hidden="true"
+            <defs>
+              {/* Exact pixel-sampled vertical background gradient aligned to y=0..1000 */}
+              <linearGradient
+                id="portrait-bg-bleed"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1000"
               >
-                <path
-                  d="M340,1040 C480,970 690,895 1020,830 L1040,1060 L340,1060 Z"
-                  fill="#050408"
-                />
-                {/* Top indigo hair continuation */}
-                <rect x="60" y="-40" width="940" height="110" fill="#13092F" />
-              </svg>
+                <stop offset="0%" stopColor="#272a57" />
+                <stop offset="10%" stopColor="#2a2d5a" />
+                <stop offset="20%" stopColor="#302d5c" />
+                <stop offset="30%" stopColor="#33305d" />
+                <stop offset="40%" stopColor="#3a3265" />
+                <stop offset="50%" stopColor="#42346b" />
+                <stop offset="60%" stopColor="#48376e" />
+                <stop offset="70%" stopColor="#4e3974" />
+                <stop offset="80%" stopColor="#563d78" />
+                <stop offset="90%" stopColor="#5d3e7a" />
+                <stop offset="100%" stopColor="#64407f" />
+              </linearGradient>
 
-              {/* Portrait image scaled to 92% and flush to right border so full face, chin, neck, and bangs stay uncropped */}
-              <div
-                className="absolute"
-                style={{
-                  left: '6%',
-                  top: '5%',
-                  width: '94%',
-                  height: '92%',
-                  WebkitMaskImage:
-                    'linear-gradient(to right, transparent 0%, black 11%, black 100%), linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%)',
-                  WebkitMaskComposite: 'source-in',
-                  maskImage:
-                    'linear-gradient(to right, transparent 0%, black 11%, black 100%), linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%)',
-                  maskComposite: 'intersect',
-                }}
+              {/* Lower purple extension matching y=1000 downward */}
+              <linearGradient
+                id="portrait-bg-bottom"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="990"
+                x2="0"
+                y2="1480"
               >
-                {!imageFailed ? (
-                  <img
-                    src={PORTRAIT_IMAGE_SRC}
-                    alt="Stylized woman portrait tracking cursor"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImageFailed(true)}
-                    draggable={false}
-                    className="w-full h-full object-cover block pointer-events-none"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="w-full h-full"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 46% 54%, #6C3927 0%, #241446 58%, #160C33 100%)',
-                    }}
-                  />
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </div>
+                <stop offset="0%" stopColor="#64407f" />
+                <stop offset="100%" stopColor="#6a4385" />
+              </linearGradient>
+
+              {/* Upper purple extension matching y=0 upward */}
+              <linearGradient
+                id="portrait-bg-top"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="-360"
+                x2="0"
+                y2="0"
+              >
+                <stop offset="0%" stopColor="#252853" />
+                <stop offset="100%" stopColor="#272a57" />
+              </linearGradient>
+
+              {/* Left hair vertical color transition matching x=2 edge of portrait */}
+              <linearGradient
+                id="left-hair-ext"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="495"
+              >
+                <stop offset="0%" stopColor="#1a1c33" />
+                <stop offset="28%" stopColor="#1b1a3a" />
+                <stop offset="40%" stopColor="#080224" />
+                <stop offset="88%" stopColor="#080224" />
+                <stop offset="100%" stopColor="#251b5f" />
+              </linearGradient>
+            </defs>
+
+            {/* Exact uniform purple backdrop bleed covering all 4 outer directions */}
+            <rect x="-450" y="-360" width="1900" height="368" fill="url(#portrait-bg-top)" />
+            <rect x="-450" y="0" width="1900" height="1000" fill="url(#portrait-bg-bleed)" />
+            <rect x="-450" y="996" width="1900" height="520" fill="url(#portrait-bg-bottom)" />
+
+            {/* Seamless left hair continuation past x=0 (hides edge when cursor moves right) */}
+            <path
+              d="M-260,-360 L6,0 L6,496 Q-52,440 -106,360 Q-188,235 -236,85 Q-258,10 -260,-100 Z"
+              fill="url(#left-hair-ext)"
+            />
+            <path
+              d="M-2,482 Q-56,428 -110,348 Q-192,224 -238,76"
+              fill="none"
+              stroke="#010101"
+              strokeWidth="13"
+              strokeLinecap="round"
+            />
+
+            {/* Seamless hair crown continuation above y=0 (exact pixel-matched colors & streak positions) */}
+            <g>
+              <path
+                d="M-260,-360 L880,-360 Q926,-165 939,6 L-260,6 Z"
+                fill="#1a1c33"
+              />
+              {/* Exact Y-forked streak at x=141..232 */}
+              <path
+                d="M112,-360 L152,-360 L184,6 L141,6 Z"
+                fill="#2c2656"
+              />
+              <path
+                d="M236,-360 L276,-360 L232,6 L190,6 Z"
+                fill="#2c2656"
+              />
+              {/* Exact streak at x=384..424 */}
+              <path
+                d="M348,-360 L388,-360 L424,6 L384,6 Z"
+                fill="#2c2656"
+              />
+              {/* Exact streak at x=630..673 */}
+              <path
+                d="M594,-360 L637,-360 L673,6 L630,6 Z"
+                fill="#2c2656"
+              />
+              {/* Exact streak at x=753..794 */}
+              <path
+                d="M717,-360 L758,-360 L794,6 L753,6 Z"
+                fill="#2c2656"
+              />
+              {/* Exact right black bob ink contour continuing upward from x=930..946 */}
+              <path
+                d="M938,8 Q926,-165 880,-360"
+                fill="none"
+                stroke="#000000"
+                strokeWidth="16"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Primary Portrait Image */}
+            {!imageFailed && (
+              <image
+                href={PORTRAIT_IMAGE_SRC}
+                x="0"
+                y="0"
+                width="1000"
+                height="1000"
+                preserveAspectRatio="none"
+                onError={() => setImageFailed(true)}
+              />
+            )}
+
+            {/* Seamless black turtleneck / body extension below y=998 & right shoulder past x=998 */}
+            <path
+              d="M-240,1275 L468,998 L998,998 L998,918 L1360,1085 L1360,1520 L-240,1520 Z"
+              fill="#010101"
+            />
+          </svg>
+        </motion.div>
       </div>
 
       {/* Unclipped Oversized Sunglasses Layer (extends outside left hair edge & onto white login panel) */}
-      <div
-        className="pointer-events-none absolute inset-0 flex items-end justify-end z-30 overflow-hidden lg:overflow-visible"
-        style={{ containerType: 'size' }}
-      >
-        <div
-          className="relative overflow-visible"
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden lg:overflow-visible">
+        <motion.div
+          className="absolute inset-0 w-full h-full"
           style={{
-            width: 'min(100cqw, 98cqh)',
-            height: 'min(100cqw, 98cqh)',
+            x: reducedMotion ? staticZero : glassesX,
+            y: reducedMotion ? staticZero : glassesY,
+            rotateX: reducedMotion ? staticZero : glassesRotateX,
+            rotateY: reducedMotion ? staticZero : glassesRotateY,
+            rotateZ: reducedMotion ? staticZero : glassesRotateZ,
+            transformOrigin: '48% 45%',
+            transformStyle: 'preserve-3d',
+            filter: 'drop-shadow(0px 10px 16px rgba(10, 4, 18, 0.42))',
           }}
         >
-          <motion.div
-            className="absolute inset-0 w-full h-full"
-            style={{
-              x: reducedMotion ? staticZero : glassesX,
-              y: reducedMotion ? staticZero : glassesY,
-              rotateX: reducedMotion ? staticZero : glassesRotateX,
-              rotateY: reducedMotion ? staticZero : glassesRotateY,
-              rotateZ: reducedMotion ? staticZero : glassesRotateZ,
-              transformOrigin: '48% 45%',
-              transformStyle: 'preserve-3d',
-              filter: 'drop-shadow(0px 10px 16px rgba(10, 4, 18, 0.42))',
-            }}
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="xMidYMax slice"
+            overflow="visible"
+            className="w-full h-full block overflow-visible"
+            role="img"
+            aria-label="Octagonal sunglasses reflecting Mummy, Dracula, and Frankenstein"
           >
-            <svg
-              viewBox="0 0 1000 1000"
-              overflow="visible"
-              className="w-full h-full block overflow-visible"
-              role="img"
-              aria-label="Octagonal sunglasses reflecting Mummy, Dracula, and Frankenstein"
-            >
-              <defs>
-                {/* Exact inner lens clip paths */}
-                <clipPath id="hybrid-left-lens-clip">
-                  <polygon points="-20,450 78,322 304,332 422,458 338,602 146,634 2,542" />
-                </clipPath>
-                <clipPath id="hybrid-right-lens-clip">
-                  <polygon points="484,418 618,268 846,224 1052,322 1000,502 774,574 550,568" />
-                </clipPath>
+            <defs>
+              {/* Exact inner lens clip paths */}
+              <clipPath id="hybrid-left-lens-clip">
+                <polygon points="-20,450 78,322 304,332 422,458 338,602 146,634 2,542" />
+              </clipPath>
+              <clipPath id="hybrid-right-lens-clip">
+                <polygon points="484,418 618,268 846,224 1052,322 1000,502 774,574 550,568" />
+              </clipPath>
 
-                {/* Teal glass gradients */}
-                <linearGradient id="hybrid-left-lens-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#6597A5" />
-                  <stop offset="50%" stopColor="#356270" />
-                  <stop offset="100%" stopColor="#1B3641" />
-                </linearGradient>
+              {/* Teal glass gradients */}
+              <linearGradient id="hybrid-left-lens-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#6597A5" />
+                <stop offset="50%" stopColor="#356270" />
+                <stop offset="100%" stopColor="#1B3641" />
+              </linearGradient>
 
-                <linearGradient id="hybrid-right-lens-grad" x1="15%" y1="0%" x2="85%" y2="100%">
-                  <stop offset="0%" stopColor="#6C9CA9" />
-                  <stop offset="52%" stopColor="#34606E" />
-                  <stop offset="100%" stopColor="#19343F" />
-                </linearGradient>
+              <linearGradient id="hybrid-right-lens-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stopColor="#6C9CA9" />
+                <stop offset="52%" stopColor="#34606E" />
+                <stop offset="100%" stopColor="#19343F" />
+              </linearGradient>
 
-                {/* Mummy bandage eyelid gradients matching left_lens_monsters_1797569042459.jpg */}
-                <linearGradient id="mummy-lid-left" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#9AC2D5" />
-                  <stop offset="100%" stopColor="#83ACC0" />
-                </linearGradient>
-                <linearGradient id="mummy-lid-right" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8DB6C9" />
-                  <stop offset="100%" stopColor="#77A1B5" />
-                </linearGradient>
+              {/* Mummy bandage eyelid gradients matching left_lens_monsters_1797569042459.jpg */}
+              <linearGradient id="mummy-lid-left" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#9AC2D5" />
+                <stop offset="100%" stopColor="#83ACC0" />
+              </linearGradient>
+              <linearGradient id="mummy-lid-right" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#8DB6C9" />
+                <stop offset="100%" stopColor="#77A1B5" />
+              </linearGradient>
 
-                {/* Eye clip paths calibrated to left_lens_monsters_1797569042459.jpg at x=-68 y=294 w=530 h=398 */}
-                <clipPath id="mummy-left-eye-clip">
-                  <ellipse
-                    cx="74"
-                    cy="381"
-                    rx="25"
-                    ry="44"
-                    transform="rotate(8 74 381)"
-                  />
-                </clipPath>
-                <clipPath id="mummy-right-eye-clip">
-                  <ellipse
-                    cx="139"
-                    cy="394"
-                    rx="26"
-                    ry="43"
-                    transform="rotate(12 139 394)"
-                  />
-                </clipPath>
-              </defs>
+              {/* Eye clip paths calibrated to left_lens_monsters_1797569042459.jpg at x=-68 y=294 w=530 h=398 */}
+              <clipPath id="mummy-left-eye-clip">
+                <ellipse
+                  cx="74"
+                  cy="381"
+                  rx="25"
+                  ry="44"
+                  transform="rotate(8 74 381)"
+                />
+              </clipPath>
+              <clipPath id="mummy-right-eye-clip">
+                <ellipse
+                  cx="139"
+                  cy="394"
+                  rx="26"
+                  ry="43"
+                  transform="rotate(12 139 394)"
+                />
+              </clipPath>
+            </defs>
 
+            {/* Calibrated group alignment directly onto portrait nose bridge and eyes */}
+            <g transform="translate(8, 12)">
               {/* Teal nose bridge */}
               <polygon
                 points="420,446 462,410 492,426 446,472"
                 fill="#447988"
               />
 
-              {/* ================= LEFT LENS (Extends past left edge of hair) ================= */}
+              {/* ================= LEFT LENS (Extends past left edge of face/hair) ================= */}
               <polygon
                 points="-38,448 68,304 314,314 442,456 352,620 138,654 -14,550"
                 fill="#17171B"
@@ -441,9 +512,9 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                   <polygon points="862,210 942,210 800,600 720,600" fill="#BEE7F2" opacity="0.52" />
                 </motion.g>
               </g>
-            </svg>
-          </motion.div>
-        </div>
+            </g>
+          </svg>
+        </motion.div>
       </div>
     </div>
   );

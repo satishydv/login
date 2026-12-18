@@ -1,0 +1,6 @@
+{
+  "name": "Monster Reflections Login",
+  "description": "Interactive split-screen login page with cursor-tracking animated character illustration using Tailwind CSS and Framer Motion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -58,11 +58,11 @@ export default function App() {
 
   return (
     <main className="min-h-screen w-full flex flex-col lg:flex-row bg-white overflow-x-hidden">
-      {/* Left 60% Interactive Character Illustration Panel */}
+      {/* Left Interactive Character Illustration Panel (allows glasses to overlap white panel on desktop) */}
       <section
         ref={illustrationRef}
         aria-label="Interactive illustration"
-        className="w-full h-[380px] sm:h-[460px] lg:h-screen lg:w-[60.5%] shrink-0 overflow-hidden"
+        className="relative z-20 w-full h-[380px] sm:h-[460px] lg:h-screen lg:w-[58%] shrink-0 overflow-hidden lg:overflow-visible"
       >
         <MonsterGlassesIllustration
           cursorX={cursorX}
@@ -71,10 +71,10 @@ export default function App() {
         />
       </section>
 
-      {/* Right ~40% Login Form Panel */}
+      {/* Right Login Form Panel */}
       <section
         aria-label="Account login"
-        className="w-full flex-1 lg:h-screen lg:w-[39.5%] flex items-center justify-center bg-white"
+        className="relative z-10 w-full flex-1 lg:h-screen lg:w-[42%] flex items-center justify-center bg-white"
       >
         <LoginForm />
       </section>

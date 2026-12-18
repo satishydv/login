@@ -145,6 +145,36 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                   <stop offset="52%" stopColor="#34606E" />
                   <stop offset="100%" stopColor="#19343F" />
                 </linearGradient>
+
+                {/* Mummy bandage eyelid gradients matching left_lens_monsters_1797569042459.jpg */}
+                <linearGradient id="mummy-lid-left" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#9AC2D5" />
+                  <stop offset="100%" stopColor="#83ACC0" />
+                </linearGradient>
+                <linearGradient id="mummy-lid-right" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#8DB6C9" />
+                  <stop offset="100%" stopColor="#77A1B5" />
+                </linearGradient>
+
+                {/* Exact eye clip paths for seamless eyelid shutter */}
+                <clipPath id="mummy-left-eye-clip">
+                  <ellipse
+                    cx="111"
+                    cy="392"
+                    rx="23"
+                    ry="40"
+                    transform="rotate(8 111 392)"
+                  />
+                </clipPath>
+                <clipPath id="mummy-right-eye-clip">
+                  <ellipse
+                    cx="169"
+                    cy="404"
+                    rx="24"
+                    ry="39"
+                    transform="rotate(12 169 404)"
+                  />
+                </clipPath>
               </defs>
 
               {/* Teal nose bridge */}
@@ -192,6 +222,103 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                     height="358"
                     preserveAspectRatio="xMidYMid slice"
                   />
+
+                  {/* Animated Mummy Eye Blinks & Brows */}
+                  {!reducedMotion && (
+                    <g>
+                      {/* Expressive Mummy eyebrows dipping slightly on blink */}
+                      <motion.g
+                        animate={{
+                          y: [0, 0, 5, 0, 0, 5, 0, 5, 0, 0],
+                        }}
+                        transition={{
+                          duration: 6.2,
+                          repeat: Infinity,
+                          times: [0, 0.36, 0.385, 0.41, 0.74, 0.76, 0.78, 0.8, 0.825, 1],
+                          ease: 'easeInOut',
+                        }}
+                      >
+                        <path
+                          d="M92,350 Q114,342 135,347"
+                          fill="none"
+                          stroke="#111922"
+                          strokeWidth="7.5"
+                          strokeLinecap="round"
+                          opacity="0.88"
+                        />
+                        <path
+                          d="M156,352 Q178,354 198,366"
+                          fill="none"
+                          stroke="#111922"
+                          strokeWidth="8"
+                          strokeLinecap="round"
+                          opacity="0.9"
+                        />
+                      </motion.g>
+
+                      {/* Left Eye Blink Shutter */}
+                      <g clipPath="url(#mummy-left-eye-clip)">
+                        <motion.g
+                          initial={{ y: -96 }}
+                          animate={{
+                            y: [-96, -96, 0, -96, -96, 0, -96, 0, -96, -96],
+                          }}
+                          transition={{
+                            duration: 6.2,
+                            repeat: Infinity,
+                            times: [0, 0.36, 0.385, 0.41, 0.74, 0.76, 0.78, 0.8, 0.825, 1],
+                            ease: 'easeInOut',
+                          }}
+                        >
+                          <rect
+                            x="78"
+                            y="340"
+                            width="68"
+                            height="98"
+                            fill="url(#mummy-lid-left)"
+                          />
+                          <path
+                            d="M84,405 Q111,416 136,404"
+                            fill="none"
+                            stroke="#0D1217"
+                            strokeWidth="4.2"
+                            strokeLinecap="round"
+                          />
+                        </motion.g>
+                      </g>
+
+                      {/* Right Eye Blink Shutter */}
+                      <g clipPath="url(#mummy-right-eye-clip)">
+                        <motion.g
+                          initial={{ y: -96 }}
+                          animate={{
+                            y: [-96, -96, 0, -96, -96, 0, -96, 0, -96, -96],
+                          }}
+                          transition={{
+                            duration: 6.2,
+                            repeat: Infinity,
+                            times: [0, 0.36, 0.385, 0.41, 0.74, 0.76, 0.78, 0.8, 0.825, 1],
+                            ease: 'easeInOut',
+                          }}
+                        >
+                          <rect
+                            x="136"
+                            y="352"
+                            width="68"
+                            height="98"
+                            fill="url(#mummy-lid-right)"
+                          />
+                          <path
+                            d="M142,415 Q169,426 194,416"
+                            fill="none"
+                            stroke="#0D1217"
+                            strokeWidth="4.2"
+                            strokeLinecap="round"
+                          />
+                        </motion.g>
+                      </g>
+                    </g>
+                  )}
                 </motion.g>
 
                 {/* Diagonal specular glass glare streaks */}

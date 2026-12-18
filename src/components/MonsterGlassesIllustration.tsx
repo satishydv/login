@@ -177,113 +177,21 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                   <polygon points="-10,575 460,470 460,498 -10,602" fill="#10252E" />
                 </g>
 
-                {/* Reflected Mummy & Dracula with counter-parallax */}
+                {/* Reflected Mummy & Dracula image with counter-parallax */}
                 <motion.g
                   style={{
                     x: reducedMotion ? staticZero : reflectionX,
                     y: reducedMotion ? staticZero : reflectionY,
                   }}
                 >
-                  {/* --- MUMMY --- */}
-                  <g transform="translate(174, 496) rotate(-16)">
-                    <rect
-                      x="-106"
-                      y="-148"
-                      width="186"
-                      height="252"
-                      rx="32"
-                      fill="#9BC2D2"
-                    />
-                    <path
-                      d="M-106,-116 L-106,72 C-106,92 -90,104 -70,104 L-50,104 L-50,-148 L-74,-148 C-92,-148 -106,-134 -106,-116 Z"
-                      fill="#7DA5B8"
-                    />
-                    {/* Bandage wrap folds */}
-                    <path d="M-106,-96 L80,-120 L80,-82 L-106,-58 Z" fill="#B4D4E1" />
-                    <path d="M-106,-18 L80,-38 L80,-6 L-106,14 Z" fill="#87AFC0" />
-                    <path d="M-106,44 L80,26 L80,62 L-106,80 Z" fill="#B4D4E1" />
-                    <g stroke="#182128" strokeWidth="2.6" opacity="0.85">
-                      <line x1="-106" y1="-94" x2="80" y2="-118" />
-                      <line x1="-106" y1="-56" x2="80" y2="-80" />
-                      <line x1="-106" y1="14" x2="80" y2="-6" />
-                      <line x1="-106" y1="46" x2="80" y2="26" />
-                    </g>
-                    {/* Tilted solid black oval eyes */}
-                    <ellipse cx="-35" cy="-46" rx="20" ry="32" fill="#0D1014" />
-                    <ellipse cx="24" cy="-52" rx="20" ry="32" fill="#0D1014" />
-                    {/* Short angled brow */}
-                    <path
-                      d="M6,-96 L50,-102"
-                      stroke="#0D1014"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                    />
-                    {/* Thin curved smile line + 2 white teeth */}
-                    <path
-                      d="M-56,22 Q-6,54 46,12"
-                      fill="none"
-                      stroke="#0D1014"
-                      strokeWidth="4.6"
-                      strokeLinecap="round"
-                    />
-                    <path d="M-36,30 L-18,36 L-18,52 L-36,46 Z" fill="#FFFFFF" />
-                    <path d="M18,26 L36,19 L36,35 L18,42 Z" fill="#FFFFFF" />
-                  </g>
-
-                  {/* --- DRACULA --- */}
-                  <g transform="translate(324, 594) rotate(-14)">
-                    {/* Black high collar cape */}
-                    <path
-                      d="M-126,62 L-78,-52 L76,-52 L120,62 L98,142 L-104,142 Z"
-                      fill="#0E1115"
-                    />
-                    <polygon points="-20,50 20,50 0,92" fill="#E3F2F7" />
-                    {/* Angular pale blue face */}
-                    <path
-                      d="M-54,-68 L58,-68 L50,30 L0,68 L-44,30 Z"
-                      fill="#96BDD1"
-                    />
-                    <path d="M-54,-68 L-8,-68 L-18,50 L-44,30 Z" fill="#6993A8" />
-                    {/* Pointy ear */}
-                    <path
-                      d="M-50,-30 L-78,-48 L-58,0 Z"
-                      fill="#96BDD1"
-                      stroke="#0E1115"
-                      strokeWidth="3"
-                    />
-                    {/* Swept black hair with widow's peak */}
-                    <path
-                      d="M-62,-64 C-56,-106 -24,-114 6,-112 C36,-110 62,-94 64,-62 L30,-74 L6,-42 L-20,-76 Z"
-                      fill="#101419"
-                    />
-                    {/* Fierce slanted V eyebrows */}
-                    <path d="M-38,-48 L-6,-26 L-14,-16 L-44,-36 Z" fill="#0A0D10" />
-                    <path d="M46,-42 L14,-22 L22,-14 L52,-30 Z" fill="#0A0D10" />
-                    {/* White eyes with dark pupils */}
-                    <ellipse cx="-20" cy="-20" rx="10" ry="13" fill="#FFFFFF" />
-                    <circle cx="-18" cy="-19" r="5.5" fill="#0A0D10" />
-                    <ellipse cx="26" cy="-19" rx="10" ry="13" fill="#FFFFFF" />
-                    <circle cx="25" cy="-18" r="5.5" fill="#0A0D10" />
-                    {/* Nose line */}
-                    <path
-                      d="M3,-18 L12,12 L-4,18"
-                      fill="none"
-                      stroke="#0E1115"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    {/* Smirk + fangs */}
-                    <path
-                      d="M-20,32 Q3,26 26,32"
-                      fill="none"
-                      stroke="#0E1115"
-                      strokeWidth="3.6"
-                      strokeLinecap="round"
-                    />
-                    <polygon points="-16,32 -7,31 -12,43" fill="#FFFFFF" />
-                    <polygon points="12,31 21,32 16,43" fill="#FFFFFF" />
-                  </g>
+                  <image
+                    href="/src/assets/images/left_lens_monsters_1797569042459.jpg"
+                    x="-18"
+                    y="314"
+                    width="478"
+                    height="358"
+                    preserveAspectRatio="xMidYMid slice"
+                  />
                 </motion.g>
 
                 {/* Diagonal specular glass glare streaks */}
@@ -292,11 +200,11 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                     x: reducedMotion ? staticZero : sheenX,
                     y: reducedMotion ? staticZero : sheenY,
                   }}
-                  opacity="0.22"
+                  opacity="0.14"
                 >
-                  <polygon points="44,340 112,340 -14,680 -82,680" fill="#D5F1F8" />
-                  <polygon points="142,340 168,340 42,680 16,680" fill="#D5F1F8" />
-                  <polygon points="274,340 344,340 218,680 148,680" fill="#BEE7F2" opacity="0.55" />
+                  <polygon points="44,340 118,340 -12,680 -86,680" fill="#D5F1F8" />
+                  <polygon points="146,340 174,340 44,680 16,680" fill="#D5F1F8" />
+                  <polygon points="274,340 348,340 218,680 144,680" fill="#BEE7F2" opacity="0.55" />
                 </motion.g>
               </g>
 
@@ -318,107 +226,21 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
               <g clipPath="url(#hybrid-right-lens-clip)">
                 <rect x="460" y="240" width="500" height="365" fill="url(#hybrid-right-lens-grad)" />
 
-                {/* Subtle glass perspective bands */}
-                <g opacity="0.22">
-                  <polygon points="460,395 960,295 960,340 460,440" fill="#9ED3E1" />
-                  <polygon points="460,505 960,415 960,445 460,535" fill="#10252E" />
-                </g>
-
-                {/* Reflected Frankenstein's Monster with counter-parallax */}
+                {/* Reflected Frankenstein's Monster image with counter-parallax */}
                 <motion.g
                   style={{
                     x: reducedMotion ? staticZero : reflectionX,
                     y: reducedMotion ? staticZero : reflectionY,
                   }}
                 >
-                  <g transform="translate(730, 444) rotate(-14)">
-                    <path
-                      d="M-140,108 L-106,26 L112,26 L146,114 L146,198 L-140,198 Z"
-                      fill="#0E1318"
-                    />
-                    {/* Boxy blue-grey head */}
-                    <path
-                      d="M-92,-144 L100,-144 L106,70 L44,114 L-74,96 Z"
-                      fill="#94BDD1"
-                    />
-                    <path d="M-92,-144 L-42,-144 L-38,102 L-74,96 Z" fill="#6B94A9" />
-                    {/* Prominent rounded ear */}
-                    <path
-                      d="M96,-42 C138,-54 156,-24 144,20 C134,56 106,64 90,46 Z"
-                      fill="#94BDD1"
-                      stroke="#0F1419"
-                      strokeWidth="4"
-                    />
-                    <path
-                      d="M108,-18 C124,-22 130,-4 120,18 C114,28 104,26 100,18"
-                      fill="none"
-                      stroke="#0F1419"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                    />
-                    {/* Flat-top jagged black hair */}
-                    <path
-                      d="M-108,-140 L-94,-184 L108,-176 L112,-114 L68,-128 L52,-96 L38,-124 L14,-94 L-6,-120 L-32,-94 L-56,-124 L-84,-100 Z"
-                      fill="#0A0D12"
-                    />
-                    {/* Forehead XXXX stitches */}
-                    <g stroke="#141A20" strokeWidth="3" strokeLinecap="round">
-                      <line x1="-3" y1="-84" x2="58" y2="-90" />
-                      <line x1="3" y1="-94" x2="14" y2="-76" />
-                      <line x1="14" y1="-94" x2="3" y2="-76" />
-                      <line x1="22" y1="-95" x2="33" y2="-77" />
-                      <line x1="33" y1="-95" x2="22" y2="-77" />
-                      <line x1="41" y1="-96" x2="52" y2="-78" />
-                      <line x1="52" y1="-96" x2="41" y2="-78" />
-                    </g>
-                    {/* Heavy dark brow bar */}
-                    <path
-                      d="M-120,-50 L82,-56 L76,-26 L-116,-20 Z"
-                      fill="#241315"
-                    />
-                    {/* Tired golden-amber eyes */}
-                    <path
-                      d="M-68,-24 L-16,-26 C-16,8 -68,10 -68,-24 Z"
-                      fill="#DDA636"
-                      stroke="#0F1419"
-                      strokeWidth="3.8"
-                    />
-                    <circle cx="-41" cy="-13" r="6" fill="#0F1419" />
-                    <path
-                      d="M9,-28 L66,-30 C66,6 9,8 9,-28 Z"
-                      fill="#DDA636"
-                      stroke="#0F1419"
-                      strokeWidth="3.8"
-                    />
-                    <circle cx="37" cy="-15" r="6" fill="#0F1419" />
-                    {/* Under-eye wrinkle bags */}
-                    <path
-                      d="M-64,12 Q-41,22 -18,10 M-58,24 Q-38,31 -20,22"
-                      fill="none"
-                      stroke="#0F1419"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M15,10 Q41,22 64,9 M20,22 Q41,31 58,21"
-                      fill="none"
-                      stroke="#0F1419"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                    {/* Long angular nose */}
-                    <path
-                      d="M-16,-24 L-30,42 L15,44 L6,-24"
-                      fill="#7DA5BA"
-                      stroke="#0F1419"
-                      strokeWidth="3.8"
-                      strokeLinejoin="round"
-                    />
-                    {/* Mouth & buck teeth */}
-                    <path d="M-54,64 L52,52 L58,100 L-48,108 Z" fill="#0E1217" />
-                    <rect x="-18" y="61" width="25" height="25" fill="#FFFFFF" />
-                    <rect x="22" y="80" width="22" height="22" fill="#FFFFFF" />
-                  </g>
+                  <image
+                    href="/src/assets/images/right_lens_frankenstein_1797569041106.jpg"
+                    x="448"
+                    y="232"
+                    width="524"
+                    height="393"
+                    preserveAspectRatio="xMidYMid slice"
+                  />
                 </motion.g>
 
                 {/* Diagonal specular glass glare streaks */}
@@ -427,7 +249,7 @@ export const MonsterGlassesIllustration: React.FC<MonsterGlassesIllustrationProp
                     x: reducedMotion ? staticZero : sheenX,
                     y: reducedMotion ? staticZero : sheenY,
                   }}
-                  opacity="0.22"
+                  opacity="0.14"
                 >
                   <polygon points="544,250 618,250 496,610 422,610" fill="#D5F1F8" />
                   <polygon points="646,250 674,250 552,610 524,610" fill="#D5F1F8" />

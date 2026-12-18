@@ -1,6 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMotionValue, useReducedMotion } from 'framer-motion';
-import { MonsterGlassesIllustration } from './components/MonsterGlassesIllustration';
+import {
+  CharacterState,
+  MonsterGlassesIllustration,
+} from './components/MonsterGlassesIllustration';
 import { LoginForm } from './components/LoginForm';
 
 const clamp = (value: number, min: number, max: number) =>
@@ -11,6 +14,16 @@ export default function App() {
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
   const shouldReduceMotion = useReducedMotion() ?? false;
+
+  const [characterState, setCharacterState] = useState<CharacterState>('idle');
+  const [errorPulse, setErrorPulse] = useState(0);
+
+  const handleStateChange = useCallback((nextState: CharacterState, triggerShake = false) => {
+    setCharacterState(nextState);
+    if (triggerShake) {
+      setErrorPulse((n) => n + 1);
+    }
+  }, []);
 
   useEffect(() => {
     if (shouldReduceMotion) {
@@ -68,6 +81,8 @@ export default function App() {
           cursorX={cursorX}
           cursorY={cursorY}
           reducedMotion={shouldReduceMotion}
+          characterState={characterState}
+          errorPulse={errorPulse}
         />
       </section>
 
@@ -76,7 +91,7 @@ export default function App() {
         aria-label="Account login"
         className="relative z-10 w-full flex-1 lg:h-full lg:w-[42%] flex items-center justify-center bg-white"
       >
-        <LoginForm />
+        <LoginForm onCharacterStateChange={handleStateChange} />
       </section>
     </main>
   );

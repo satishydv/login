@@ -1,55 +1,224 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, CheckCircle2, ArrowLeft } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
+import { Eye, EyeOff, CheckCircle2, ArrowLeft, AlertTriangle } from 'lucide-react';
+import type { CharacterState } from './MonsterGlassesIllustration';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'success';
 
-export const LoginForm: React.FC = () => {
+interface LoginFormProps {
+  onCharacterStateChange?: (state: CharacterState, triggerShake?: boolean) => void;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const getEmailValidationError = (value: string): string | null => {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Please enter your email address.';
+  if (!trimmed.includes('@')) return "Please include an '@'";
+  if (!EMAIL_REGEX.test(trimmed)) {
+    return 'Please enter a valid email address (e.g. name@example.com)';
+  }
+  return null;
+};
+
+export const LoginForm: React.FC<LoginFormProps> = ({ onCharacterStateChange }) => {
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('admin@gmail.com');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setStatusMessage(null);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+  const emailShakeControls = useAnimationControls();
+  const passwordShakeControls = useAnimationControls();
+  const emailDebounceRef = useRef<number | null>(null);
 
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMessage('Please enter a valid email address.');
+  const triggerEmailShake = () => {
+    void emailShakeControls.start({
+      x: [0, -6, 6, -4, 4, -2, 0],
+      transition: { duration: 0.32, ease: 'easeInOut' },
+    });
+  };
+
+  const triggerPasswordShake = () => {
+    void passwordShakeControls.start({
+      x: [0, -8, 8, -6, 6, -3, 3, 0],
+      transition: { duration: 0.36, ease: 'easeInOut' },
+    });
+  };
+
+  const clearEmailDebounce = () => {
+    if (emailDebounceRef.current !== null) {
+      window.clearTimeout(emailDebounceRef.current);
+      emailDebounceRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearEmailDebounce();
+    };
+  }, []);
+
+  // Sync character feedback state cleanly when focus/mode changes outside explicit submits
+  useEffect(() => {
+    if (!onCharacterStateChange) return;
+
+    if (mode === 'success') {
+      onCharacterStateChange('success');
       return;
     }
 
     if (mode === 'forgot') {
-      setStatusMessage(`Password reset instructions sent to ${trimmedEmail}.`);
+      onCharacterStateChange(emailError ? 'email_error' : 'idle');
+      return;
+    }
+
+    if (isPasswordFocused && !passwordError) {
+      onCharacterStateChange('password_focus');
+      return;
+    }
+
+    if (emailError) {
+      onCharacterStateChange('email_error');
+      return;
+    }
+
+    if (passwordError) {
+      onCharacterStateChange('password_error');
+      return;
+    }
+
+    onCharacterStateChange('idle');
+  }, [mode, isPasswordFocused, emailError, passwordError, onCharacterStateChange]);
+
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    setGeneralError(null);
+    setStatusMessage(null);
+    clearEmailDebounce();
+
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setEmailError(null);
+      return;
+    }
+
+    // Clear error immediately once user types a valid email
+    if (EMAIL_REGEX.test(trimmed)) {
+      setEmailError(null);
+      return;
+    }
+
+    // While actively typing, clear any previous error so we don't nag mid-word
+    if (emailError) {
+      setEmailError(null);
+    }
+
+    // Validate only after the user pauses typing for a comfortable window
+    const isDigitsOnly = /^\d+$/.test(trimmed);
+    const delayMs = isDigitsOnly ? 1500 : 2200;
+
+    emailDebounceRef.current = window.setTimeout(() => {
+      const nextErr = getEmailValidationError(value);
+      if (nextErr) {
+        setEmailError(nextErr);
+        triggerEmailShake();
+        onCharacterStateChange?.('email_error', true);
+      }
+      emailDebounceRef.current = null;
+    }, delayMs);
+  };
+
+  const handleEmailBlur = () => {
+    clearEmailDebounce();
+    if (!email.trim()) return;
+    const err = getEmailValidationError(email);
+    if (err && !emailError) {
+      triggerEmailShake();
+      onCharacterStateChange?.('email_error', true);
+    }
+    setEmailError(err);
+  };
+
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    setGeneralError(null);
+    setStatusMessage(null);
+    if (passwordError) {
+      setPasswordError(null);
+      if (isPasswordFocused) {
+        onCharacterStateChange?.('password_focus');
+      }
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    clearEmailDebounce();
+    setGeneralError(null);
+    setStatusMessage(null);
+
+    const nextEmailError = getEmailValidationError(email);
+    if (nextEmailError) {
+      setEmailError(nextEmailError);
+      triggerEmailShake();
+      onCharacterStateChange?.('email_error', true);
+      return;
+    }
+
+    setEmailError(null);
+
+    if (mode === 'forgot') {
+      setStatusMessage(`Password reset instructions sent to ${email.trim()}.`);
       return;
     }
 
     if (mode === 'signup' && !fullName.trim()) {
-      setErrorMessage('Please enter your full name.');
+      setGeneralError('Please enter your full name.');
       return;
     }
 
-    if (password.length < 4) {
-      setErrorMessage('Please enter a password (at least 4 characters).');
+    const loweredPassword = password.trim().toLowerCase();
+    const isInvalidDemoPassword =
+      password.length < 6 ||
+      loweredPassword === 'wrong' ||
+      loweredPassword === 'wrongpass' ||
+      loweredPassword === 'wrongpassword';
+
+    if (isInvalidDemoPassword) {
+      setIsPasswordFocused(false);
+      setPasswordError('Incorrect password.');
+      triggerPasswordShake();
+      onCharacterStateChange?.('password_error', true);
       return;
     }
 
+    setPasswordError(null);
+    setIsPasswordFocused(false);
     setMode('success');
+    onCharacterStateChange?.('success');
   };
 
   const handleGoogleContinue = () => {
-    setErrorMessage(null);
+    setEmailError(null);
+    setPasswordError(null);
+    setGeneralError(null);
     setStatusMessage('Frontend preview: Google sign-in triggered.');
   };
 
   const switchMode = (nextMode: AuthMode) => {
-    setErrorMessage(null);
+    clearEmailDebounce();
+    setEmailError(null);
+    setPasswordError(null);
+    setGeneralError(null);
     setStatusMessage(null);
+    setIsPasswordFocused(false);
     setMode(nextMode);
   };
 
@@ -62,7 +231,6 @@ export const LoginForm: React.FC = () => {
         viewBox="0 0 420 700"
         preserveAspectRatio="none"
       >
-        {/* Top-right faint marks */}
         <circle cx="372" cy="54" r="10" fill="#F4F3FB" />
         <path
           d="M342,32 L352,24 L360,34 L370,26"
@@ -72,7 +240,6 @@ export const LoginForm: React.FC = () => {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Bottom-left faint zigzag */}
         <path
           d="M72,626 L86,612 L96,626 L110,612"
           fill="none"
@@ -81,7 +248,6 @@ export const LoginForm: React.FC = () => {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Bottom-right faint hexagon, circle, and zigzag */}
         <circle cx="240" cy="596" r="11" fill="#F3F2FA" />
         <polygon
           points="324,578 338,586 338,602 324,610 310,602 310,586"
@@ -181,18 +347,35 @@ export const LoginForm: React.FC = () => {
                   >
                     Email
                   </label>
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (errorMessage) setErrorMessage(null);
-                    }}
-                    placeholder="admin@gmail.com"
-                    className="w-full h-10 px-3.5 rounded-lg border border-[#9E96EC] bg-white text-[12px] font-medium text-[#52525B] placeholder:text-[#C4C4CC] focus:outline-none focus:border-[#5D4EE6] focus:ring-2 focus:ring-[#5D4EE6]/15 transition-all"
-                  />
+                  <motion.div
+                    animate={emailShakeControls}
+                    className="relative"
+                  >
+                    <input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      aria-invalid={Boolean(emailError)}
+                      value={email}
+                      onChange={(e) => handleEmailChange(e.target.value)}
+                      onBlur={handleEmailBlur}
+                      placeholder="admin@gmail.com"
+                      className={`w-full h-10 pl-3.5 ${
+                        emailError ? 'pr-9 border-[#E1525A] bg-[#FEF6F6] text-[#991B1B] focus:border-[#DC2626] focus:ring-[#E1525A]/15' : 'pr-3.5 border-[#9E96EC] bg-white text-[#52525B] focus:border-[#5D4EE6] focus:ring-[#5D4EE6]/15'
+                      } rounded-lg border text-[12px] font-medium placeholder:text-[#C4C4CC] focus:outline-none focus:ring-2 transition-all`}
+                    />
+                    {emailError && (
+                      <AlertTriangle
+                        aria-hidden="true"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#DC2626] pointer-events-none"
+                      />
+                    )}
+                  </motion.div>
+                  {emailError && (
+                    <p role="alert" className="mt-1 text-[10.5px] font-medium text-[#DC2626]">
+                      {emailError}
+                    </p>
+                  )}
                 </div>
 
                 {/* Password */}
@@ -204,24 +387,36 @@ export const LoginForm: React.FC = () => {
                     >
                       Password
                     </label>
-                    <div className="relative">
+                    <motion.div
+                      animate={passwordShakeControls}
+                      className="relative"
+                    >
                       <input
                         id="password"
                         type={showPassword ? 'text' : 'password'}
                         autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                        aria-invalid={Boolean(passwordError)}
                         value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          if (errorMessage) setErrorMessage(null);
-                        }}
+                        onFocus={() => setIsPasswordFocused(true)}
+                        onBlur={() => setIsPasswordFocused(false)}
+                        onChange={(e) => handlePasswordChange(e.target.value)}
                         placeholder="enter your password"
-                        className="w-full h-10 pl-3.5 pr-10 rounded-lg border border-[#E4E4E7] bg-white text-[12px] text-[#3F3F46] placeholder:text-[#C4C4CC] focus:outline-none focus:border-[#7B6EEB] focus:ring-2 focus:ring-[#5D4EE6]/15 transition-all"
+                        className={`w-full h-10 pl-3.5 pr-10 rounded-lg border text-[12px] placeholder:text-[#C4C4CC] focus:outline-none focus:ring-2 transition-all ${
+                          passwordError
+                            ? 'border-[#E1525A] bg-[#FEF6F6] text-[#991B1B] focus:border-[#DC2626] focus:ring-[#E1525A]/15'
+                            : 'border-[#E4E4E7] bg-white text-[#3F3F46] focus:border-[#7B6EEB] focus:ring-[#5D4EE6]/15'
+                        }`}
                       />
                       <button
                         type="button"
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C4C4CC] hover:text-[#5D4EE6] transition-colors cursor-pointer p-0.5"
+                        className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer p-0.5 ${
+                          passwordError
+                            ? 'text-[#DC2626] hover:text-[#B91C1C]'
+                            : 'text-[#C4C4CC] hover:text-[#5D4EE6]'
+                        }`}
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" strokeWidth={1.75} />
@@ -229,26 +424,63 @@ export const LoginForm: React.FC = () => {
                           <Eye className="w-4 h-4" strokeWidth={1.75} />
                         )}
                       </button>
-                    </div>
 
-                    {mode === 'signin' && (
-                      <div className="flex justify-end mt-2">
+                      {/* Subtle comic shake lines during password error */}
+                      {passwordError && (
+                        <svg
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 w-3 h-8 text-[#E1525A]/65"
+                          viewBox="0 0 12 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M2,5 Q7,16 2,27"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M6,8 Q10,16 6,24"
+                            stroke="currentColor"
+                            strokeWidth="1.3"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
+                    </motion.div>
+
+                    {passwordError ? (
+                      <p role="alert" className="mt-1.5 text-[10.5px] font-medium text-[#DC2626]">
+                        Incorrect password. Click{' '}
                         <button
                           type="button"
                           onClick={() => switchMode('forgot')}
-                          className="text-[10.5px] font-semibold text-[#5D4EE6] hover:text-[#4A3BD1] hover:underline transition-colors cursor-pointer"
+                          className="font-semibold underline hover:text-[#991B1B] cursor-pointer"
                         >
-                          Forgot Password
-                        </button>
-                      </div>
+                          &ldquo;Forgot Password&rdquo;
+                        </button>{' '}
+                        to reset.
+                      </p>
+                    ) : (
+                      mode === 'signin' && (
+                        <div className="flex justify-end mt-2">
+                          <button
+                            type="button"
+                            onClick={() => switchMode('forgot')}
+                            className="text-[10.5px] font-semibold text-[#5D4EE6] hover:text-[#4A3BD1] hover:underline transition-colors cursor-pointer"
+                          >
+                            Forgot Password
+                          </button>
+                        </div>
+                      )
                     )}
                   </div>
                 )}
 
-                {/* Inline Validation / Feedback */}
-                {errorMessage && (
+                {/* General validation / status feedback */}
+                {generalError && (
                   <p role="alert" className="text-[11px] font-medium text-[#DC2626]">
-                    {errorMessage}
+                    {generalError}
                   </p>
                 )}
                 {statusMessage && (
@@ -263,7 +495,7 @@ export const LoginForm: React.FC = () => {
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.985 }}
                   transition={{ duration: 0.15 }}
-                  className="w-full h-10 mt-2 rounded-lg bg-[#5D4EE6] hover:bg-[#4F40D8] text-white text-[12px] font-semibold shadow-sm shadow-[#5D4EE6]/25 transition-colors cursor-pointer"
+                  className="w-full h-10 mt-2 rounded-lg bg-[#5D4EE6] hover:bg-[#4F40D8] text-white text-[12px] font-semibold shadow-sm shadow-[#5D4EE6]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {mode === 'signin' && 'Sign in'}
                   {mode === 'signup' && 'Sign up'}
@@ -288,7 +520,7 @@ export const LoginForm: React.FC = () => {
                     whileTap={{ scale: 0.985 }}
                     transition={{ duration: 0.15 }}
                     onClick={handleGoogleContinue}
-                    className="w-full h-10 rounded-lg bg-white border border-[#EAEAEF] hover:border-[#D4D4DF] hover:bg-[#FAFAFC] text-[#27272E] text-[11.5px] font-bold transition-colors cursor-pointer"
+                    className="w-full h-10 rounded-lg bg-white border border-[#EAEAEF] hover:border-[#D4D4DF] hover:bg-[#FAFAFC] text-[#27272E] text-[11.5px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Continue with Google
                   </motion.button>
